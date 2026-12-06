@@ -1,0 +1,139 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: glucocare-alerts
+      folder: GlucoCare
+      interval: 30s
+      rules:
+        - uid: dg69osburgu80c
+          title: GlucoCare Low Availability
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                editorMode: code
+                expr: kube_deployment_status_replicas_available{namespace="glucocare",deployment="glucocare-api"}
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 2
+                        type: lt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 1m
+          annotations:
+            description: The GlucoCare API deployment has fewer than two available replicas for at least one minute. Check Kubernetes pod status, events and container logs.
+            summary: GlucoCare API has fewer than two available replicas.
+          labels:
+            application: glucocare-api
+            environment: local
+            severity: critical
+          isPaused: false
+          notification_settings:
+            receiver: empty
+        - uid: bg69pd0nr1a0wa
+          title: GlucoCare High CPU
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                editorMode: code
+                expr: |-
+                    100 *
+                    sum by (namespace, pod) (
+                      rate(container_cpu_usage_seconds_total{
+                        namespace="glucocare",
+                        pod=~"glucocare-api-.*",
+                        container="glucocare-api"
+                      }[5m])
+                    )
+                    /
+                    sum by (namespace, pod) (
+                      kube_pod_container_resource_limits{
+                        namespace="glucocare",
+                        pod=~"glucocare-api-.*",
+                        container="glucocare-api",
+                        resource="cpu",
+                        unit="core"
+                      }
+                    )
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              queryType: expression
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 80
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: A GlucoCare API pod has exceeded 80% of its configured CPU limit for at least two minutes.
+            summary: GlucoCare API pod CPU usage exceeds 80% of its limit.
+          labels:
+            application: glucocare-api
+            environment: local
+            severity: warning
+          isPaused: false
+          notification_settings:
+            receiver: empty
