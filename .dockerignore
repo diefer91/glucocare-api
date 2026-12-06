@@ -13,3 +13,9 @@ Dockerfile
 .dockerignore
 Jenkinsfile
 *.md
+reports/
+security/reports/
+k8s/
+monitoring/
+sonar-project.properties
+sonar-local.properties

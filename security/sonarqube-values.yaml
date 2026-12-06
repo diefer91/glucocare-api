@@ -1,0 +1,14 @@
+community:
+  enabled: true
+  buildNumber: "26.9.0.129388"
+
+jdbcOverwrite:
+  enabled: false
+
+persistence:
+  enabled: true
+  storageClass: standard
+  accessMode: ReadWriteOnce
+  size: 10Gi
+
+monitoringPasscode: "REPLACE_ME"
